@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake Credit Card Detection System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            border-bottom-color: #ff6b6b;
+            color: #ff6b6b;
+            font-weight: 600;
+        }
+
+        .tab:hover {
+            background: #f8f9fa;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 15px;
+            padding: 60px 20px;
+            text-align: center;
+            background: #fafafa;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            margin-bottom: 30px;
+        }
+
+        .upload-area:hover {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .upload-area.dragover {
+            border-color: #ff6b6b;
+            background: #fff5f5;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.3);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+            border-left: 5px solid #ff6b6b;
+        }
+
+        .result-card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .result-item:last-child {
+            border-bottom: none;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .result-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .fraud-alert {
+            background: #ffe6e6;
+            border: 2px solid #ff4757;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .fraud-alert.safe {
+            background: #e6ffe6;
+            border-color: #2ed573;
+        }
+
+        .fraud-alert h4 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+
+        .fraud-alert.danger h4 {
+            color: #ff4757;
+        }
+
+        .fraud-alert.safe h4 {
+            color: #2ed573;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #ff6b6b;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff6b6b, #ee5a24);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .error-message {
+            background: #ffe6e6;
+            border: 2px solid #ff4757;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            color: #d63031;
+            text-align: center;
+        }
+
+        .success-message {
+            background: #e6ffe6;
+            border: 2px solid #2ed573;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            color: #00b894;
+            text-align: center;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Fake Credit Card Detection System</h1>
+            <p>Advanced AI-powered fraud detection using computer vision and machine learning</p>
+        </div>
+
+        <div class="main-content">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('image-upload')">📷 Image Analysis</button>
+                <button class="tab" onclick="switchTab('text-input')">📝 Text Input</button>
+                <button class="tab" onclick="switchTab('model-info')">ℹ️ Model Info</button>
+            </div>
+
+            <!-- Image Upload Tab -->
+            <div id="image-upload" class="tab-content active">
+                <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Click to upload credit card image or drag & drop</div>
+                    <div style="color: #999; font-size: 0.9rem;">Supports JPG, PNG, GIF formats (Max 16MB)</div>
+                </div>
+                <input type="file" id="fileInput" class="file-input" accept="image/*" onchange="handleFileUpload(event)">
+                <button class="btn" onclick="analyzeImage()" id="analyzeBtn" disabled>🔍 Analyze Image</button>
+                <div class="progress-bar" id="progressBar" style="display: none;">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <!-- Text Input Tab -->
+            <div id="text-input" class="tab-content">
+                <div class="form-group">
+                    <label for="cardNumber">Credit Card Number:</label>
+                    <input type="text" id="cardNumber" placeholder="Enter credit card number (e.g., 4532 1234 5678 9012)" maxlength="19">
+                </div>
+                <div class="form-group">
+                    <label for="cardHolder">Card Holder Name (Optional):</label>
+                    <input type="text" id="cardHolder" placeholder="Enter card holder name">
+                </div>
+                <div class="form-group">
+                    <label for="amount">Transaction Amount (Optional):</label>
+                    <input type="number" id="amount" placeholder="Enter transaction amount" min="0" step="0.01">
+                </div>
+                <button class="btn" onclick="analyzeText()">🔍 Analyze Card</button>
+            </div>
+
+            <!-- Model Info Tab -->
+            <div id="model-info" class="tab-content">
+                <div class="result-card">
+                    <h3>Model Information</h3>
+                    <div id="modelInfoContent">
+                        <div class="loading">
+                            <div class="spinner"></div>
+                            <p>Loading model information...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Area -->
+            <div id="results" style="display: none;">
+                <!-- Results will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let currentTab = 'image-upload';
+
+        // Tab switching
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+            
+            currentTab = tabName;
+            
+            // Load model info if switching to that tab
+            if (tabName === 'model-info') {
+                loadModelInfo();
+            }
+        }
+
+        // File upload handling
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedFile = file;
+                document.getElementById('analyzeBtn').disabled = false;
+                
+                // Update upload area text
+                const uploadArea = document.querySelector('.upload-area');
+                uploadArea.innerHTML = `
+                    <div class="upload-icon">✅</div>
+                    <div class="upload-text">File selected: ${file.name}</div>
+                    <div style="color: #999; font-size: 0.9rem;">Click "Analyze Image" to process</div>
+                `;
+            }
+        }
+
+        // Drag and drop functionality
+        const uploadArea = document.querySelector('.upload-area');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                selectedFile = files[0];
+                document.getElementById('fileInput').files = files;
+                document.getElementById('analyzeBtn').disabled = false;
+                
+                uploadArea.innerHTML = `
+                    <div class="upload-icon">✅</div>
+                    <div class="upload-text">File selected: ${files[0].name}</div>
+                    <div style="color: #999; font-size: 0.9rem;">Click "Analyze Image" to process</div>
+                `;
+            }
+        });
+
+        // Analyze image
+        async function analyzeImage() {
+            if (!selectedFile) return;
+            
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+            
+            // Show loading state
+            showLoading();
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayResults(result);
+                } else {
+                    showError(result.error || 'Analysis failed');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            }
+        }
+
+        // Analyze text input
+        async function analyzeText() {
+            const cardNumber = document.getElementById('cardNumber').value.trim();
+            const cardHolder = document.getElementById('cardHolder').value.trim();
+            const amount = document.getElementById('amount').value;
+            
+            if (!cardNumber) {
+                showError('Please enter a credit card number');
+                return;
+            }
+            
+            // Show loading state
+            showLoading();
+            
+            try {
+                const response = await fetch('/analyze_text', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        card_number: cardNumber,
+                        card_holder: cardHolder,
+                        amount: amount ? parseFloat(amount) : null
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayResults(result);
+                } else {
+                    showError(result.error || 'Analysis failed');
+                }
+            } catch (error) {
+                showError('Network error: ' + error.message);
+            }
+        }
+
+        // Load model information
+        async function loadModelInfo() {
+            try {
+                const response = await fetch('/model_info');
+                const result = await response.json();
+                
+                if (result.error) {
+                    document.getElementById('modelInfoContent').innerHTML = `
+                        <div class="error-message">Error: ${result.error}</div>
+                    `;
+                    return;
+                }
+                
+                document.getElementById('modelInfoContent').innerHTML = `
+                    <div class="result-item">
+                        <span class="result-label">Model Type:</span>
+                        <span class="result-value">${result.model_type}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Features:</span>
+                        <span class="result-value">${result.features.join(', ')}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Model Status:</span>
+                        <span class="result-value">${result.model_loaded ? '✅ Loaded' : '❌ Not Loaded'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Scaler Status:</span>
+                        <span class="result-value">${result.scaler_loaded ? '✅ Loaded' : '❌ Not Loaded'}</span>
+                    </div>
+                `;
+            } catch (error) {
+                document.getElementById('modelInfoContent').innerHTML = `
+                    <div class="error-message">Error loading model info: ${error.message}</div>
+                `;
+            }
+        }
+
+        // Display results
+        function displayResults(result) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+            
+            const fraudPred = result.fraud_prediction;
+            const cardInfo = result.card_info;
+            
+            let html = `
+                <div class="result-card">
+                    <h3>🔍 Analysis Results</h3>
+            `;
+            
+            if (result.filename) {
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">File:</span>
+                        <span class="result-value">${result.filename}</span>
+                    </div>
+                `;
+            }
+            
+            if (cardInfo) {
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">Card Type:</span>
+                        <span class="result-value">${cardInfo.card_type}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Card Number:</span>
+                        <span class="result-value">${cardInfo.card_number || 'Not detected'}</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Valid Format:</span>
+                        <span class="result-value">${cardInfo.valid_number ? '✅ Yes' : '❌ No'}</span>
+                    </div>
+                `;
+            }
+            
+            if (fraudPred) {
+                html += `
+                    <div class="result-item">
+                        <span class="result-label">Fraud Probability:</span>
+                        <span class="result-value">${(fraudPred.fraud_probability * 100).toFixed(2)}%</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Confidence:</span>
+                        <span class="result-value">${(fraudPred.confidence * 100).toFixed(2)}%</span>
+                    </div>
+                `;
+                
+                // Add fraud alert
+                const isFraud = fraudPred.is_fraud;
+                const alertClass = isFraud ? 'danger' : 'safe';
+                const alertIcon = isFraud ? '⚠️' : '✅';
+                const alertText = isFraud ? 'HIGH RISK - Potential Fraud Detected!' : 'LOW RISK - Card appears legitimate';
+                
+                html += `
+                    <div class="fraud-alert ${alertClass}">
+                        <h4>${alertIcon} ${alertText}</h4>
+                        <p>Based on our analysis, this card has a ${(fraudPred.fraud_probability * 100).toFixed(2)}% probability of being fraudulent.</p>
+                    </div>
+                `;
+            }
+            
+            html += `</div>`;
+            
+            resultsDiv.innerHTML = html;
+            
+            // Hide loading
+            hideLoading();
+        }
+
+        // Show loading state
+        function showLoading() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing credit card... Please wait.</p>
+                </div>
+            `;
+        }
+
+        // Hide loading state
+        function hideLoading() {
+            // Loading is hidden when results are displayed
+        }
+
+        // Show error message
+        function showError(message) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.style.display = 'block';
+            resultsDiv.innerHTML = `
+                <div class="error-message">
+                    <h4>❌ Error</h4>
+                    <p>${message}</p>
+                </div>
+            `;
+            hideLoading();
+        }
+
+        // Format card number input
+        document.getElementById('cardNumber').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let formattedValue = value.match(/.{1,4}/g)?.join(' ') || value;
+            if (formattedValue !== e.target.value) {
+                e.target.value = formattedValue;
+            }
+        });
+
+        // Load model info on page load
+        window.addEventListener('load', function() {
+            if (currentTab === 'model-info') {
+                loadModelInfo();
+            }
+        });
+    </script>
+</body>
+</html>
